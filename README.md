@@ -30,4 +30,5 @@ Full options are in [SKILL.md](SKILL.md).
 ## Safety
 Other AIs run read-only unless you pass `-Build`. Redaction is a seatbelt, not a wall: don't attach private files.
 
-No license file yet.
+## License
+[Apache 2.0](LICENSE). If you share it or build on it, keep the [NOTICE](NOTICE) credit.
