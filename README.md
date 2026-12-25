@@ -10,7 +10,7 @@ ChatGPT Dots can join through a mailbox in a private GitHub repo.
 
 ## Install
 ```
-git clone <this repo> ~/.claude/skills/ai-bridge
+git clone https://github.com/RudraAstrian/ai-bridge "$HOME/.claude/skills/ai-bridge"
 ```
 
 ## Use

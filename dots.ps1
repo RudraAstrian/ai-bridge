@@ -133,8 +133,11 @@ function Test-DotsWatcherRunning {
 function Test-DotsMailbox {
     $tmp = Join-Path ([IO.Path]::GetTempPath()) ("dots-test-" + [guid]::NewGuid().ToString('N').Substring(0, 6))
     [void](New-Item -ItemType Directory -Path $tmp)
-    $saved = @($script:DotsMailbox, $script:DotsState, $env:CREW_DOTS_REMOTE)
+    $saved = @($script:DotsMailbox, $script:DotsState, $env:CREW_DOTS_REMOTE, $env:CREW_PROJECTS_ROOT)
     try {
+        $env:CREW_PROJECTS_ROOT = Join-Path $tmp 'projects'
+        foreach ($n in 'demo', 'my-private') { [void](New-Item -ItemType Directory -Path (Join-Path $env:CREW_PROJECTS_ROOT $n) -Force) }
+        if (-not (Resolve-DotsProject 'demo')) { throw 'allowed project not resolved' }
         $bare = Join-Path $tmp 'remote.git'; $seed = Join-Path $tmp 'seed'; $dots = Join-Path $tmp 'dots'
         Invoke-DotsGit @('init', '-q', '--bare', '-b', 'master', $bare) $tmp | Out-Null
         Invoke-DotsGit @('clone', '-q', $bare, $seed) $tmp | Out-Null
@@ -180,7 +183,7 @@ function Test-DotsMailbox {
         [IO.File]::WriteAllText((Join-Path $DotsState 'dots-watch.lock'), '999999')
         if (Test-DotsWatcherRunning) { throw 'stale watcher lock blocks new watcher' }
     } finally {
-        $script:DotsMailbox = $saved[0]; $script:DotsState = $saved[1]; $env:CREW_DOTS_REMOTE = $saved[2]
+        $script:DotsMailbox = $saved[0]; $script:DotsState = $saved[1]; $env:CREW_DOTS_REMOTE = $saved[2]; $env:CREW_PROJECTS_ROOT = $saved[3]
         Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
